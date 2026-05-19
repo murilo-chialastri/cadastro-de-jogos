@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Favorite Games</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-logo">
+        <span class="pixel-icon">🕹️</span>
+        <h1>GAME<span class="accent">VAULT</span></h1>
+        <p class="tagline">Your personal arcade cabinet</p>
+      </div>
+
+      <div id="login-error" class="error-msg hidden"></div>
+
+      <div class="form-group">
+        <label for="username">USERNAME</label>
+        <input type="text" id="username" placeholder="Enter username" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">PASSWORD</label>
+        <input type="password" id="password" placeholder="Enter password" />
+      </div>
+
+      <button id="login-btn" onclick="handleLogin()">INSERT COIN &nbsp;▶</button>
+
+      <p class="hint-text">Hint: aluno / fiap2025</p>
+    </div>
+  </div>
+
+  <!-- LIST SCREEN -->
+  <div id="list-screen" class="hidden">
+    <header>
+      <div class="header-inner">
+        <div class="header-title">
+          <span class="pixel-icon small">🕹️</span>
+          <h2>GAME<span class="accent">VAULT</span></h2>
+        </div>
+        <button id="logout-btn" onclick="handleLogout()">⏻ LOGOUT</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="add-section">
+        <h3 class="section-title">// ADD NEW GAME</h3>
+        <div id="add-error" class="error-msg hidden"></div>
+        <div class="add-controls">
+          <input type="text" id="new-game" placeholder="Game title..." autocomplete="off" />
+          <div class="btn-group">
+            <button class="btn-start" onclick="handleAddToStart()">⬆ ADD FIRST</button>
+            <button class="btn-end" onclick="handleAddToEnd()">⬇ ADD LAST</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="list-section">
+        <h3 class="section-title">// MY FAVORITES <span id="count-badge" class="count-badge">0</span></h3>
+        <ul id="game-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
