@@ -1,212 +1,188 @@
-// ─── GLOBAL STATE ───────────────────────────────────────────
-var games = [
-  "The Legend of Zelda: Breath of the Wild",
-  "Red Dead Redemption 2",
-  "Hollow Knight"
-];
+// ── Global State ──────────────────────────────────────────────────────────────
 
-var VALID_USER = "aluno";
-var VALID_PASS = "fiap2025";
+const VALID_USER = 'aluno';
+const VALID_PASS = 'fiap2025';
 
-// ─── UTILITY FUNCTIONS ───────────────────────────────────────
+let games = ['The Legend of Zelda: Breath of the Wild', 'Red Dead Redemption 2', 'Hollow Knight'];
 
-function showElement(id) {
-  document.getElementById(id).classList.remove("hidden");
-}
+// ── DOM References ─────────────────────────────────────────────────────────────
 
-function hideElement(id) {
-  document.getElementById(id).classList.add("hidden");
-}
+const loginScreen  = document.getElementById('login-screen');
+const listScreen   = document.getElementById('list-screen');
+const usernameInput = document.getElementById('username');
+const passwordInput = document.getElementById('password');
+const loginBtn     = document.getElementById('login-btn');
+const loginError   = document.getElementById('login-error');
+const logoutBtn    = document.getElementById('logout-btn');
+const gameInput    = document.getElementById('game-input');
+const addStartBtn  = document.getElementById('add-start-btn');
+const addEndBtn    = document.getElementById('add-end-btn');
+const addError     = document.getElementById('add-error');
+const gameList     = document.getElementById('game-list');
+const countBadge   = document.getElementById('count-badge');
 
-function showError(elementId, message) {
-  var el = document.getElementById(elementId);
-  el.textContent = message;
-  el.classList.remove("hidden");
-  // Re-trigger animation by cloning
-  el.style.animation = "none";
-  el.offsetHeight; // reflow
-  el.style.animation = "";
-}
+// ── Utility Functions ──────────────────────────────────────────────────────────
 
-function hideError(elementId) {
-  document.getElementById(elementId).classList.add("hidden");
-}
+const showError = (element, message) => {
+  element.textContent = message;
+  element.classList.remove('hidden');
+};
 
-// ─── LOGIN FUNCTIONS ─────────────────────────────────────────
+const hideError = (element) => {
+  element.textContent = '';
+  element.classList.add('hidden');
+};
 
-function handleLogin() {
-  var username = document.getElementById("username").value.trim();
-  var password = document.getElementById("password").value.trim();
+// ── Auth Functions ─────────────────────────────────────────────────────────────
 
-  if (username === "" || password === "") {
-    showError("login-error", "⚠ All fields are required. Please fill in your credentials.");
+const handleLogin = () => {
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value.trim();
+
+  if (!username || !password) {
+    showError(loginError, 'Please fill in both fields.');
     return;
   }
 
   if (username === VALID_USER && password === VALID_PASS) {
-    hideError("login-error");
-    hideElement("login-screen");
-    showElement("list-screen");
+    hideError(loginError);
+    loginScreen.classList.add('hidden');
+    listScreen.classList.remove('hidden');
     renderList();
   } else {
-    showError("login-error", "✖ Invalid username or password. Try again.");
-    document.getElementById("password").value = "";
+    showError(loginError, 'Invalid username or password.');
+    passwordInput.value = '';
   }
-}
+};
 
-function handleLogout() {
-  document.getElementById("username").value = "";
-  document.getElementById("password").value = "";
-  hideError("login-error");
-  hideElement("list-screen");
-  showElement("login-screen");
-}
+const handleLogout = () => {
+  listScreen.classList.add('hidden');
+  loginScreen.classList.remove('hidden');
+  usernameInput.value = '';
+  passwordInput.value = '';
+  hideError(loginError);
+};
 
-// ─── RENDER FUNCTION ─────────────────────────────────────────
+// ── List Render Function ───────────────────────────────────────────────────────
 
-function renderList() {
-  var list = document.getElementById("game-list");
-  var badge = document.getElementById("count-badge");
-
-  badge.textContent = games.length;
-  list.innerHTML = "";
+const renderList = () => {
+  gameList.innerHTML = '';
+  countBadge.textContent = games.length;
 
   if (games.length === 0) {
-    list.innerHTML =
-      '<li class="empty-state">' +
-        '<span class="empty-icon">👾</span>' +
-        "<p>No games yet. Add your first favorite!</p>" +
-      "</li>";
+    gameList.innerHTML = `<p class="empty-state">No games yet. Add one above!</p>`;
     return;
   }
 
-  for (var i = 0; i < games.length; i++) {
-    list.appendChild(createGameItem(i));
-  }
-}
+  games.forEach((game, index) => {
+    const li = document.createElement('li');
+    li.className = 'game-item';
+    li.innerHTML = `
+      <span class="item-index">${index + 1}</span>
+      <span class="item-name">${escapeHtml(game)}</span>
+      <div class="item-actions">
+        <button class="btn-edit"   data-index="${index}">Edit</button>
+        <button class="btn-delete" data-index="${index}">Delete</button>
+      </div>
+    `;
+    gameList.appendChild(li);
+  });
+};
 
-function createGameItem(index) {
-  var li = document.createElement("li");
-  li.className = "game-item";
+// Prevent XSS when inserting user text into innerHTML
+const escapeHtml = (str) => {
+  const div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+};
 
-  var rank = document.createElement("span");
-  rank.className = "item-rank";
-  rank.textContent = "#" + (index + 1);
+// ── CRUD Functions ─────────────────────────────────────────────────────────────
 
-  var name = document.createElement("span");
-  name.className = "item-name";
-  name.textContent = games[index];
+const addGame = (position) => {
+  const value = gameInput.value.trim();
 
-  var actions = document.createElement("div");
-  actions.className = "item-actions";
-
-  var editBtn = document.createElement("button");
-  editBtn.className = "btn-edit";
-  editBtn.textContent = "✎ Edit";
-  editBtn.onclick = makeEditHandler(index);
-
-  var deleteBtn = document.createElement("button");
-  deleteBtn.className = "btn-delete";
-  deleteBtn.textContent = "✖ Delete";
-  deleteBtn.onclick = makeDeleteHandler(index);
-
-  actions.appendChild(editBtn);
-  actions.appendChild(deleteBtn);
-
-  li.appendChild(rank);
-  li.appendChild(name);
-  li.appendChild(actions);
-
-  return li;
-}
-
-// Using maker functions to capture index correctly in loops
-function makeEditHandler(index) {
-  return function() {
-    handleEdit(index);
-  };
-}
-
-function makeDeleteHandler(index) {
-  return function() {
-    handleDelete(index);
-  };
-}
-
-// ─── CRUD FUNCTIONS ──────────────────────────────────────────
-
-function getNewGameInput() {
-  return document.getElementById("new-game").value.trim();
-}
-
-function clearNewGameInput() {
-  document.getElementById("new-game").value = "";
-}
-
-function handleAddToEnd() {
-  var value = getNewGameInput();
-
-  if (value === "") {
-    showError("add-error", "⚠ Game title cannot be empty.");
-    document.getElementById("new-game").focus();
+  if (!value) {
+    showError(addError, 'Game name cannot be empty.');
+    gameInput.focus();
     return;
   }
 
-  hideError("add-error");
-  games.push(value);
-  clearNewGameInput();
+  hideError(addError);
+
+  if (position === 'start') {
+    games.unshift(value);
+  } else {
+    games.push(value);
+  }
+
+  gameInput.value = '';
+  gameInput.focus();
   renderList();
-}
+};
 
-function handleAddToStart() {
-  var value = getNewGameInput();
+const editGame = (index) => {
+  const current = games[index];
+  const newValue = prompt(`Edit game at position ${index + 1}:`, current);
 
-  if (value === "") {
-    showError("add-error", "⚠ Game title cannot be empty.");
-    document.getElementById("new-game").focus();
-    return;
-  }
-
-  hideError("add-error");
-  games.unshift(value);
-  clearNewGameInput();
-  renderList();
-}
-
-function handleEdit(index) {
-  var current = games[index];
-  var newValue = prompt("Edit game title:", current);
-
-  // Cancelled or empty → keep original
-  if (newValue === null || newValue.trim() === "") {
-    return;
+  if (newValue === null || newValue.trim() === '') {
+    return; // cancelled or empty → keep original
   }
 
   games[index] = newValue.trim();
   renderList();
-}
+};
 
-function handleDelete(index) {
+const deleteGame = (index) => {
   games.splice(index, 1);
   renderList();
-}
+};
 
-// ─── KEYBOARD SUPPORT ────────────────────────────────────────
+// ── Event Delegation for List Buttons ─────────────────────────────────────────
 
-function setupKeyboardListeners() {
-  document.getElementById("password").addEventListener("keydown", function(e) {
-    if (e.key === "Enter") handleLogin();
+const handleListClick = (event) => {
+  const editBtn   = event.target.closest('.btn-edit');
+  const deleteBtn = event.target.closest('.btn-delete');
+
+  if (editBtn) {
+    const index = parseInt(editBtn.dataset.index, 10);
+    editGame(index);
+  }
+
+  if (deleteBtn) {
+    const index = parseInt(deleteBtn.dataset.index, 10);
+    deleteGame(index);
+  }
+};
+
+// ── Event Listeners ────────────────────────────────────────────────────────────
+
+const initEventListeners = () => {
+  loginBtn.addEventListener('click', handleLogin);
+
+  usernameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') passwordInput.focus();
   });
 
-  document.getElementById("username").addEventListener("keydown", function(e) {
-    if (e.key === "Enter") document.getElementById("password").focus();
+  passwordInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleLogin();
   });
 
-  document.getElementById("new-game").addEventListener("keydown", function(e) {
-    if (e.key === "Enter") handleAddToEnd();
+  logoutBtn.addEventListener('click', handleLogout);
+
+  addStartBtn.addEventListener('click', () => addGame('start'));
+  addEndBtn.addEventListener('click',   () => addGame('end'));
+
+  gameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addGame('end');
   });
-}
 
-// ─── INIT ────────────────────────────────────────────────────
+  gameInput.addEventListener('input', () => {
+    if (gameInput.value.trim()) hideError(addError);
+  });
 
-setupKeyboardListeners();
+  gameList.addEventListener('click', handleListClick);
+};
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+
+initEventListeners();

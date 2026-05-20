@@ -10,58 +10,49 @@
 
   <!-- LOGIN SCREEN -->
   <div id="login-screen">
-    <div class="login-box">
-      <div class="login-logo">
-        <span class="pixel-icon">🕹️</span>
-        <h1>GAME<span class="accent">VAULT</span></h1>
-        <p class="tagline">Your personal arcade cabinet</p>
-      </div>
+    <div class="login-card">
+      <div class="login-badge">🎮</div>
+      <h1 class="login-title">GAME<span>VAULT</span></h1>
+      <p class="login-subtitle">Sign in to manage your collection</p>
 
-      <div id="login-error" class="error-msg hidden"></div>
-
-      <div class="form-group">
-        <label for="username">USERNAME</label>
+      <div class="field">
+        <label for="username">Username</label>
         <input type="text" id="username" placeholder="Enter username" autocomplete="off" />
       </div>
-
-      <div class="form-group">
-        <label for="password">PASSWORD</label>
+      <div class="field">
+        <label for="password">Password</label>
         <input type="password" id="password" placeholder="Enter password" />
       </div>
 
-      <button id="login-btn" onclick="handleLogin()">INSERT COIN &nbsp;▶</button>
+      <p id="login-error" class="error-msg hidden"></p>
 
-      <p class="hint-text">Hint: aluno / fiap2025</p>
+      <button id="login-btn" class="btn-primary">Enter Vault</button>
     </div>
   </div>
 
   <!-- LIST SCREEN -->
   <div id="list-screen" class="hidden">
-    <header>
-      <div class="header-inner">
-        <div class="header-title">
-          <span class="pixel-icon small">🕹️</span>
-          <h2>GAME<span class="accent">VAULT</span></h2>
-        </div>
-        <button id="logout-btn" onclick="handleLogout()">⏻ LOGOUT</button>
+    <header class="app-header">
+      <div class="header-left">
+        <span class="header-icon">🎮</span>
+        <h1>GAME<span>VAULT</span></h1>
       </div>
+      <button id="logout-btn" class="btn-logout">Logout</button>
     </header>
 
-    <main>
+    <main class="app-main">
       <section class="add-section">
-        <h3 class="section-title">// ADD NEW GAME</h3>
-        <div id="add-error" class="error-msg hidden"></div>
-        <div class="add-controls">
-          <input type="text" id="new-game" placeholder="Game title..." autocomplete="off" />
-          <div class="btn-group">
-            <button class="btn-start" onclick="handleAddToStart()">⬆ ADD FIRST</button>
-            <button class="btn-end" onclick="handleAddToEnd()">⬇ ADD LAST</button>
-          </div>
+        <h2 class="section-title">Add a Game</h2>
+        <div class="add-row">
+          <input type="text" id="game-input" placeholder="e.g. The Last of Us" />
+          <button id="add-start-btn" class="btn-action btn-start">+ Top</button>
+          <button id="add-end-btn" class="btn-action btn-end">+ End</button>
         </div>
+        <p id="add-error" class="error-msg hidden"></p>
       </section>
 
       <section class="list-section">
-        <h3 class="section-title">// MY FAVORITES <span id="count-badge" class="count-badge">0</span></h3>
+        <h2 class="section-title">Your Collection <span id="count-badge">0</span></h2>
         <ul id="game-list"></ul>
       </section>
     </main>
